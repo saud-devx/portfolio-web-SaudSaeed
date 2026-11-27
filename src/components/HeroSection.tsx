@@ -4,12 +4,12 @@ import { Download, MapPin, Code2 } from 'lucide-react';
 import profileImage from '@/assets/profile-image.jpg';
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { downloadResume } from "@/lib/downloadResume";
 
 const HeroSection = () => {
   const [isDownloading, setIsDownloading] = useState(false);
   const [displayText, setDisplayText] = useState('');
   const fullText = 'Frontend Developer & MEAN Stack Specialist';
-  const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
   useEffect(() => {
     let index = 0;
@@ -43,20 +43,9 @@ const HeroSection = () => {
   const handleDownloadCV = async () => {
     try {
       setIsDownloading(true);
-
-      const res = await fetch(`${API_BASE}/api/download/resume`);
-      if (!res.ok) throw new Error("Server error");
-
-      const blob = await res.blob();
-      const url = window.URL.createObjectURL(blob);
-
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "Saud_Saeed_Resume.pdf";
-      link.click();
-
+      await downloadResume();
       toast.success("Resume downloaded ✅");
-    } catch (err) {
+    } catch {
       toast.error("Failed to download resume");
     } finally {
       setIsDownloading(false);

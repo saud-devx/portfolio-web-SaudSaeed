@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from "sonner";
 import { Mail, Phone, MapPin, Send, Download, Github, Linkedin, Twitter } from 'lucide-react';
+import { downloadResume } from '@/lib/downloadResume';
 
 const ContactSection = () => {
   const [isDownloading, setIsDownloading] = useState(false);
@@ -81,21 +82,9 @@ const ContactSection = () => {
   const handleDownloadCV = async () => {
     try {
       setIsDownloading(true);
-
-      const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000';
-      const res = await fetch(`${API_BASE}/api/download/resume`);
-      if (!res.ok) throw new Error("Server error");
-
-      const blob = await res.blob();
-      const url = window.URL.createObjectURL(blob);
-
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "Saud_Saeed_Resume.pdf";
-      link.click();
-
+      await downloadResume();
       toast.success("Resume downloaded ✅");
-    } catch (err) {
+    } catch {
       toast.error("Failed to download resume");
     } finally {
       setIsDownloading(false);
