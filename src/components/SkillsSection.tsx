@@ -1,80 +1,39 @@
-import { useState } from 'react';
+import { useState } from "react";
+import { SKILL_CATEGORIES } from "@/data/portfolioData";
 
 const SkillsSection = () => {
-  const [activeCategory, setActiveCategory] = useState('frontend');
+  const [activeCategory, setActiveCategory] = useState<string>(
+    SKILL_CATEGORIES[0].id
+  );
 
-  const skillCategories = {
-    frontend: {
-      title: 'Frontend Development',
-      skills: [
-        { name: 'Angular', level: 95, experience: '3+ years' },
-        { name: 'React', level: 90, experience: '2+ years' },
-        { name: 'Next.js', level: 85, experience: '2+ years' },
-        { name: 'Vue.js', level: 80, experience: '1+ year' },
-        { name: 'TypeScript', level: 92, experience: '3+ years' },
-        { name: 'RxJS', level: 88, experience: '3+ years' },
-        { name: 'NgRx', level: 85, experience: '2+ years' },
-        { name: 'Ionic', level: 82, experience: '2+ years' }
-      ]
-    },
-    styling: {
-      title: 'Styling & Design',
-      skills: [
-        { name: 'HTML5', level: 98, experience: '3+ years' },
-        { name: 'CSS3', level: 95, experience: '3+ years' },
-        { name: 'Tailwind CSS', level: 92, experience: '2+ years' },
-        { name: 'Bootstrap', level: 90, experience: '3+ years' },
-        { name: 'Responsive Design', level: 95, experience: '3+ years' },
-        { name: 'CSS Animations', level: 85, experience: '2+ years' }
-      ]
-    },
-    backend: {
-      title: 'Backend & Tools',
-      skills: [
-        { name: 'Node.js', level: 85, experience: '2+ years' },
-        { name: 'Firebase', level: 88, experience: '3+ years' },
-        { name: 'WebSockets', level: 80, experience: '2+ years' },
-        { name: 'REST APIs', level: 92, experience: '3+ years' },
-        { name: 'MongoDB', level: 82, experience: '2+ years' },
-        { name: 'Express.js', level: 80, experience: '2+ years' }
-      ]
-    },
-    tools: {
-      title: 'Tools & Methodologies',
-      skills: [
-        { name: 'Git/GitHub', level: 95, experience: '3+ years' },
-        { name: 'JIRA', level: 90, experience: '3+ years' },
-        { name: 'Trello', level: 85, experience: '2+ years' },
-        { name: 'ClickUp', level: 82, experience: '1+ year' },
-        { name: 'Agile/Scrum', level: 88, experience: '3+ years' },
-        { name: 'VS Code', level: 95, experience: '3+ years' }
-      ]
-    }
-  };
+  const selected =
+    SKILL_CATEGORIES.find((cat) => cat.id === activeCategory) ||
+    SKILL_CATEGORIES[0];
 
   return (
     <section id="skills" className="py-20 relative">
       <div className="container mx-auto px-6">
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-5xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-4xl md:text-5xl font-bold mb-4">
-              <span className="gradient-text">Technical Skills</span>
+              <span className="gradient-text">Technical Stack</span>
             </h2>
-            <p className="text-xl text-muted-foreground">
-              Technologies and tools I work with
+            <p className="text-lg text-muted-foreground">
+              Core technologies and architecture patterns
             </p>
           </div>
 
-          <div className="glass-card p-8">
-            <div className="flex flex-wrap justify-center gap-4 mb-8">
-              {Object.entries(skillCategories).map(([key, category]) => (
+          <div className="glass-card p-6 sm:p-8">
+            <div className="flex flex-wrap justify-center gap-3 mb-8">
+              {SKILL_CATEGORIES.map((category) => (
                 <button
-                  key={key}
-                  onClick={() => setActiveCategory(key)}
-                  className={`px-6 py-3 rounded-lg font-medium transition-smooth ${
-                    activeCategory === key
-                      ? 'bg-gradient-primary text-primary-foreground shadow-glow-cyan'
-                      : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                  key={category.id}
+                  type="button"
+                  onClick={() => setActiveCategory(category.id)}
+                  className={`px-4 py-2.5 rounded-lg text-sm font-medium transition-smooth ${
+                    activeCategory === category.id
+                      ? "bg-gradient-primary text-primary-foreground shadow-glow-cyan"
+                      : "bg-muted text-muted-foreground hover:bg-muted/80"
                   }`}
                 >
                   {category.title}
@@ -82,43 +41,20 @@ const SkillsSection = () => {
               ))}
             </div>
 
-            <div className="animate-fade-in-up">
-              <h3 className="text-2xl font-semibold text-center mb-8 text-primary">
-                {skillCategories[activeCategory as keyof typeof skillCategories].title}
+            <div className="rounded-xl bg-muted/40 border border-primary/15 p-6">
+              <h3 className="text-lg font-semibold text-primary mb-4 text-center">
+                {selected.title}
               </h3>
-              
-              <div className="grid md:grid-cols-2 gap-6">
-                {skillCategories[activeCategory as keyof typeof skillCategories].skills.map((skill, index) => (
-                  <div key={index} className="space-y-2">
-                    <div className="flex justify-between items-center">
-                      <span className="font-medium text-foreground">{skill.name}</span>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm text-muted-foreground">{skill.experience}</span>
-                        <span className="text-sm font-medium text-primary">{skill.level}%</span>
-                      </div>
-                    </div>
-                    <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
-                      <div 
-                        className="bg-gradient-primary h-full rounded-full transition-all duration-1000 ease-out"
-                        style={{ 
-                          width: `${skill.level}%`,
-                          animationDelay: `${index * 100}ms`
-                        }}
-                      ></div>
-                    </div>
-                  </div>
+              <div className="flex flex-wrap justify-center gap-2.5">
+                {selected.skills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="px-3.5 py-1.5 rounded-full text-sm font-medium bg-primary/10 text-foreground border border-primary/20 hover:border-primary/50 hover:bg-primary/15 transition-smooth"
+                  >
+                    {skill}
+                  </span>
                 ))}
               </div>
-            </div>
-          </div>
-
-          <div className="mt-12 text-center">
-            <div className="glass-card p-8">
-              <h3 className="text-2xl font-semibold mb-4 text-primary">Always Learning</h3>
-              <p className="text-muted-foreground max-w-2xl mx-auto">
-                Technology evolves rapidly, and I stay current with the latest trends and best practices. 
-                Currently exploring cloud technologies, microservices architecture, and advanced React patterns.
-              </p>
             </div>
           </div>
         </div>

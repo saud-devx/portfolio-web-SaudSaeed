@@ -1,71 +1,87 @@
-import { Code, Globe, Users, Zap } from 'lucide-react';
+import { Code, Globe, Users, Zap, GraduationCap } from "lucide-react";
+import { ABOUT_DATA } from "@/data/portfolioData";
+
+const highlights = [
+  {
+    icon: Code,
+    title: "Angular 19+ Architecture",
+    description: "Signals, Standalone Components & Zoneless reactivity",
+  },
+  {
+    icon: Globe,
+    title: "Full-Stack Delivery",
+    description: "Node.js, Express.js, MongoDB & Firebase",
+  },
+  {
+    icon: Users,
+    title: "Global Agile Teams",
+    description: "US, UAE & Pakistan engineering collaboration",
+  },
+  {
+    icon: Zap,
+    title: "Performance & UX",
+    description: "OnPush, @defer views & responsive interfaces",
+  },
+];
 
 const AboutSection = () => {
-  const highlights = [
-    {
-      icon: Code,
-      title: 'Clean Code Advocate',
-      description: 'Writing maintainable, scalable code with best practices'
-    },
-    {
-      icon: Globe,
-      title: 'Full-Stack Mindset',
-      description: 'Understanding both frontend and backend technologies'
-    },
-    {
-      icon: Users,
-      title: 'Team Collaboration',
-      description: 'Experienced in Agile methodologies and cross-functional teams'
-    },
-    {
-      icon: Zap,
-      title: 'Performance Focused',
-      description: 'Optimizing applications for speed and user experience'
-    }
-  ];
-
   return (
     <section id="about" className="py-20 relative">
       <div className="container mx-auto px-6">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12">
             <h2 className="text-4xl md:text-5xl font-bold mb-4">
-              <span className="gradient-text">About Me</span>
+              <span className="gradient-text">{ABOUT_DATA.heading}</span>
             </h2>
-            <p className="text-xl text-muted-foreground">
-              Passionate developer crafting digital experiences
+            <p className="text-lg text-muted-foreground">
+              {ABOUT_DATA.subtitle}
             </p>
           </div>
 
-          <div className="glass-card p-8 mb-12">
+          <div className="glass-card p-8 mb-8">
             <div className="grid md:grid-cols-2 gap-8 items-center">
-              <div>
-                <h3 className="text-2xl font-semibold mb-4 text-primary">My Journey</h3>
-                <p className="text-muted-foreground leading-relaxed mb-4">
-                  With over 3+ years of development experience, I've specialized in creating 
-                  robust frontend applications using Angular, React, and the MEAN stack. 
-                  My journey began with a passion for solving complex problems through code.
-                </p>
-                <p className="text-muted-foreground leading-relaxed mb-4">
-                  Having worked with leading companies in Dubai, UAE including DMR Elite and 
-                  Universal Plus Technologies, I've gained valuable experience in delivering 
-                  enterprise-level solutions and working in multicultural environments.
-                </p>
-                <p className="text-muted-foreground leading-relaxed">
-                  Currently based in Pakistan and actively seeking new opportunities to 
-                  contribute to innovative projects and continue growing my expertise.
-                </p>
+              <div className="space-y-6">
+                <div>
+                  <h3 className="text-2xl font-semibold mb-3 text-primary">
+                    {ABOUT_DATA.journeyHeading}
+                  </h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    {ABOUT_DATA.expandedBio}
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-lg bg-muted/50 border border-primary/15 flex items-start gap-3">
+                  <GraduationCap className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+                  <div className="text-sm">
+                    <div className="font-semibold text-foreground">
+                      {ABOUT_DATA.education.degree}
+                    </div>
+                    <div className="text-muted-foreground">
+                      {ABOUT_DATA.education.institution}
+                    </div>
+                    <div className="text-xs font-mono text-primary mt-1">
+                      {ABOUT_DATA.education.period} • CGPA {ABOUT_DATA.education.cgpa}
+                    </div>
+                  </div>
+                </div>
               </div>
-              
-              <div className="space-y-4">
+
+              <div className="space-y-3">
                 {highlights.map((item, index) => (
-                  <div key={index} className="flex items-start gap-4 p-4 rounded-lg bg-muted/50 hover:bg-muted/70 transition-smooth">
-                    <div className="flex-shrink-0 w-10 h-10 bg-gradient-primary rounded-lg flex items-center justify-center">
-                      <item.icon className="w-5 h-5 text-primary-foreground" />
+                  <div
+                    key={index}
+                    className="flex items-start gap-3 p-3.5 rounded-lg bg-muted/50 hover:bg-muted/70 transition-smooth"
+                  >
+                    <div className="flex-shrink-0 w-9 h-9 bg-gradient-primary rounded-lg flex items-center justify-center">
+                      <item.icon className="w-4 h-4 text-primary-foreground" />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-foreground">{item.title}</h4>
-                      <p className="text-sm text-muted-foreground">{item.description}</p>
+                      <h4 className="font-semibold text-sm text-foreground">
+                        {item.title}
+                      </h4>
+                      <p className="text-xs text-muted-foreground">
+                        {item.description}
+                      </p>
                     </div>
                   </div>
                 ))}
@@ -74,18 +90,14 @@ const AboutSection = () => {
           </div>
 
           <div className="grid md:grid-cols-3 gap-6">
-            <div className="text-center glass-card p-6">
-              <div className="text-3xl font-bold gradient-text mb-2">3+</div>
-              <div className="text-muted-foreground">Years Experience</div>
-            </div>
-            <div className="text-center glass-card p-6">
-              <div className="text-3xl font-bold gradient-text mb-2">20+</div>
-              <div className="text-muted-foreground">Projects Completed</div>
-            </div>
-            <div className="text-center glass-card p-6">
-              <div className="text-3xl font-bold gradient-text mb-2">2</div>
-              <div className="text-muted-foreground">Countries Worked</div>
-            </div>
+            {ABOUT_DATA.stats.map((stat) => (
+              <div key={stat.label} className="text-center glass-card p-6">
+                <div className="text-3xl font-bold gradient-text mb-1">
+                  {stat.value}
+                </div>
+                <div className="text-sm text-muted-foreground">{stat.label}</div>
+              </div>
+            ))}
           </div>
         </div>
       </div>

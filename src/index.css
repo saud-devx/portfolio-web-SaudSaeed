@@ -212,8 +212,7 @@
 
 .typewriter {
   display: inline-block;
-  overflow: hidden;
   border-right: 2px solid hsl(var(--primary));
-  white-space: nowrap;
-  animation: typewriter 4s steps(40) 1s both, blink 1s step-end infinite;
+  padding-right: 4px;
+  animation: blink 1s step-end infinite;
 }
