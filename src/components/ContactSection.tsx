@@ -1,24 +1,26 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import {
-  Mail,
-  Phone,
-  MapPin,
-  Send,
+  ArrowUpRight,
   Download,
   Github,
-  Linkedin,
   Globe,
+  Linkedin,
   Loader2,
+  Mail,
+  MapPin,
+  Phone,
+  Send,
 } from "lucide-react";
 import { downloadResume } from "@/lib/downloadResume";
 import { apiFetch } from "@/lib/api";
 import { CONTACT_DATA } from "@/data/portfolioData";
+import { usePortfolioSettings } from "@/hooks/usePortfolioSettings";
 
 const ContactSection = () => {
+  const { data: settings } = usePortfolioSettings();
   const [isDownloading, setIsDownloading] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -29,64 +31,25 @@ const ContactSection = () => {
     message: "",
   });
 
+  const email = settings?.contact?.email || CONTACT_DATA.email;
+  const phone = settings?.contact?.phoneNumbers?.[0] || CONTACT_DATA.phone;
+  const location = settings?.contact?.location || CONTACT_DATA.location;
+  const portfolioUrl = settings?.contact?.portfolioUrl || CONTACT_DATA.portfolioUrl;
+
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
-    setFormData({
-      ...formData,
+    setFormData((prev) => ({
+      ...prev,
       [e.target.name]: e.target.value,
-    });
+    }));
   };
-
-  const contactInfo = [
-    {
-      icon: Mail,
-      label: "Email",
-      value: CONTACT_DATA.email,
-      href: `mailto:${CONTACT_DATA.email}`,
-      primary: true,
-    },
-    {
-      icon: Phone,
-      label: "Phone",
-      value: CONTACT_DATA.phone,
-      href: `tel:${CONTACT_DATA.phone.replace(/\s+/g, "")}`,
-    },
-    {
-      icon: Globe,
-      label: "Portfolio",
-      value: CONTACT_DATA.portfolioLabel,
-      href: CONTACT_DATA.portfolioUrl,
-      external: true,
-    },
-    {
-      icon: MapPin,
-      label: "Location",
-      value: CONTACT_DATA.location,
-      href: null,
-    },
-  ];
-
-  const socialLinks = [
-    {
-      icon: Linkedin,
-      label: "LinkedIn",
-      href: CONTACT_DATA.linkedinUrl,
-      color: "hover:text-blue-400",
-    },
-    {
-      icon: Github,
-      label: "GitHub",
-      href: CONTACT_DATA.githubUrl,
-      color: "hover:text-primary",
-    },
-  ];
 
   const handleDownloadCV = async () => {
     try {
       setIsDownloading(true);
       await downloadResume();
-      toast.success("Resume downloaded ✅");
+      toast.success("Resume downloaded");
     } catch {
       toast.error("Failed to download resume");
     } finally {
@@ -116,200 +79,225 @@ const ContactSection = () => {
   };
 
   return (
-    <section id="contact" className="py-20 relative">
+    <section
+      id="contact"
+      className="surface-dark py-24 md:py-32 border-t border-white/10"
+    >
       <div className="container mx-auto px-6">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">
-              <span className="gradient-text">Let’s Work Together</span>
+          <div className="mb-14 space-y-4">
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-primary block">
+              06 / Contact
+            </span>
+            <h2 className="font-display font-extrabold text-4xl sm:text-5xl md:text-6xl leading-[1.02] tracking-tight text-[#f4f2ec]">
+              {CONTACT_DATA.heading}
+              <br />
+              <span className="text-primary">{CONTACT_DATA.subheading}</span>
             </h2>
-            <p className="text-lg text-muted-foreground">
-              Open to remote roles, senior Angular, and full-stack projects
-            </p>
           </div>
 
-          <div className="grid lg:grid-cols-2 gap-12">
-            {/* Contact Information */}
-            <div className="space-y-8">
-              <div className="glass-card p-8">
-                <h3 className="text-2xl font-semibold text-primary mb-4">
-                  Get In Touch
-                </h3>
-                <p className="text-muted-foreground mb-6 leading-relaxed">
-                  Reach out via email, LinkedIn, or the contact form.
-                </p>
-
-                <div className="space-y-6">
-                  {contactInfo.map((info, index) => (
-                    <div key={index} className="flex items-center gap-4 group">
-                      <div
-                        className={`w-12 h-12 rounded-lg flex items-center justify-center transition-smooth ${
-                          info.primary
-                            ? "bg-gradient-primary text-primary-foreground shadow-glow-cyan"
-                            : "bg-muted text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary"
-                        }`}
-                      >
-                        <info.icon className="w-5 h-5" />
+          <div className="grid lg:grid-cols-12 gap-12 items-start">
+            {/* Contact Details & Links */}
+            <div className="lg:col-span-5 space-y-8">
+              <div className="divide-y divide-white/10 border-y border-white/10">
+                <a
+                  href={`mailto:${email}`}
+                  className="py-4 flex items-center justify-between group"
+                >
+                  <div className="flex items-center gap-3">
+                    <Mail className="w-4 h-4 text-primary" aria-hidden="true" />
+                    <div>
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-[#8d95a5]">
+                        Email
                       </div>
-                      <div>
-                        <div className="text-sm text-muted-foreground">
-                          {info.label}
-                        </div>
-                        {info.href ? (
-                          <a
-                            href={info.href}
-                            target={info.external ? "_blank" : undefined}
-                            rel={info.external ? "noopener noreferrer" : undefined}
-                            className="text-foreground font-medium hover:text-primary transition-smooth"
-                          >
-                            {info.value}
-                          </a>
-                        ) : (
-                          <div className="text-foreground font-medium">
-                            {info.value}
-                          </div>
-                        )}
+                      <div className="text-base text-[#f4f2ec] group-hover:text-primary transition-colors">
+                        {email}
                       </div>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-[#8d95a5] group-hover:text-primary" aria-hidden="true" />
+                </a>
 
-                <div className="mt-8 pt-8 border-t border-border">
-                  <h4 className="text-lg font-semibold mb-4">Connect</h4>
-                  <div className="flex gap-4">
-                    {socialLinks.map((social) => (
-                      <a
-                        key={social.label}
-                        href={social.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={social.label}
-                        className={`w-10 h-10 rounded-lg bg-muted flex items-center justify-center text-muted-foreground transition-smooth ${social.color}`}
-                      >
-                        <social.icon className="w-5 h-5" />
-                      </a>
-                    ))}
+                <a
+                  href={`tel:${phone.replace(/\s+/g, "")}`}
+                  className="py-4 flex items-center justify-between group"
+                >
+                  <div className="flex items-center gap-3">
+                    <Phone className="w-4 h-4 text-primary" aria-hidden="true" />
+                    <div>
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-[#8d95a5]">
+                        Phone
+                      </div>
+                      <div className="text-base text-[#f4f2ec] group-hover:text-primary transition-colors">
+                        {phone}
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-[#8d95a5] group-hover:text-primary" aria-hidden="true" />
+                </a>
+
+                <a
+                  href={portfolioUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="py-4 flex items-center justify-between group"
+                >
+                  <div className="flex items-center gap-3">
+                    <Globe className="w-4 h-4 text-primary" aria-hidden="true" />
+                    <div>
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-[#8d95a5]">
+                        Portfolio
+                      </div>
+                      <div className="text-base text-[#f4f2ec] group-hover:text-primary transition-colors">
+                        {CONTACT_DATA.portfolioLabel}
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-[#8d95a5] group-hover:text-primary" aria-hidden="true" />
+                </a>
+
+                <div className="py-4 flex items-center gap-3">
+                  <MapPin className="w-4 h-4 text-primary" aria-hidden="true" />
+                  <div>
+                    <div className="font-mono text-[11px] uppercase tracking-wider text-[#8d95a5]">
+                      Location
+                    </div>
+                    <div className="text-base text-[#f4f2ec]">{location}</div>
                   </div>
                 </div>
+              </div>
 
-                <div className="mt-8">
-                  <Button
-                    className="w-full bg-gradient-secondary hover:shadow-glow-purple"
-                    onClick={handleDownloadCV}
-                    disabled={isDownloading}
-                  >
-                    {isDownloading ? (
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    ) : (
-                      <Download className="w-4 h-4 mr-2" />
-                    )}
-                    {isDownloading ? "Downloading..." : "Download Resume"}
-                  </Button>
-                </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href={CONTACT_DATA.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-white/15 text-sm text-[#e4e8f0] hover:border-primary hover:text-primary transition-colors"
+                >
+                  <Linkedin className="w-4 h-4" aria-hidden="true" />
+                  LinkedIn
+                </a>
+
+                <a
+                  href={CONTACT_DATA.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-white/15 text-sm text-[#e4e8f0] hover:border-primary hover:text-primary transition-colors"
+                >
+                  <Github className="w-4 h-4" aria-hidden="true" />
+                  GitHub
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleDownloadCV}
+                  disabled={isDownloading}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#080a0e] font-semibold text-sm hover:bg-primary hover:text-primary-foreground transition-colors disabled:opacity-60"
+                >
+                  {isDownloading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Download className="w-4 h-4" aria-hidden="true" />
+                  )}
+                  {isDownloading ? "Downloading..." : "Download Resume"}
+                </button>
               </div>
             </div>
 
-            {/* Contact Form */}
-            <div className="glass-card p-8">
-              <h3 className="text-2xl font-semibold text-primary mb-6">
-                Send Message
-              </h3>
-
-              <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Preserved Contact Form */}
+            <div className="lg:col-span-7 rounded-2xl border border-white/15 surface-dark-card p-6 sm:p-8">
+              <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
                     <label
-                      htmlFor="name"
-                      className="block text-sm font-medium mb-2"
+                      htmlFor="contact-name"
+                      className="block font-mono text-xs uppercase tracking-wider text-[#9aa3b2] mb-2"
                     >
                       Your Name
                     </label>
                     <Input
-                      id="name"
+                      id="contact-name"
                       name="name"
+                      autoComplete="name"
                       value={formData.name}
                       onChange={handleInputChange}
                       placeholder="Enter your name"
                       required
-                      className="bg-muted border-muted-foreground/20 focus:border-primary"
+                      className="surface-dark border-white/15 text-[#f5f4f0] focus:border-primary"
                     />
                   </div>
                   <div>
                     <label
-                      htmlFor="email"
-                      className="block text-sm font-medium mb-2"
+                      htmlFor="contact-email"
+                      className="block font-mono text-xs uppercase tracking-wider text-[#9aa3b2] mb-2"
                     >
                       Email Address
                     </label>
                     <Input
-                      id="email"
+                      id="contact-email"
                       name="email"
                       type="email"
+                      inputMode="email"
+                      autoComplete="email"
                       value={formData.email}
                       onChange={handleInputChange}
-                      placeholder="your@email.com"
+                      placeholder="you@company.com"
                       required
-                      className="bg-muted border-muted-foreground/20 focus:border-primary"
+                      className="surface-dark border-white/15 text-[#f5f4f0] focus:border-primary"
                     />
                   </div>
                 </div>
 
                 <div>
                   <label
-                    htmlFor="subject"
-                    className="block text-sm font-medium mb-2"
+                    htmlFor="contact-subject"
+                    className="block font-mono text-xs uppercase tracking-wider text-[#9aa3b2] mb-2"
                   >
                     Subject
                   </label>
                   <Input
-                    id="subject"
+                    id="contact-subject"
                     name="subject"
                     value={formData.subject}
                     onChange={handleInputChange}
-                    placeholder="What's this about?"
+                    placeholder="Project scope or role inquiry"
                     required
-                    className="bg-muted border-muted-foreground/20 focus:border-primary"
+                    className="surface-dark border-white/15 text-[#f5f4f0] focus:border-primary"
                   />
                 </div>
 
                 <div>
                   <label
-                    htmlFor="message"
-                    className="block text-sm font-medium mb-2"
+                    htmlFor="contact-message"
+                    className="block font-mono text-xs uppercase tracking-wider text-[#9aa3b2] mb-2"
                   >
                     Message
                   </label>
                   <Textarea
-                    id="message"
+                    id="contact-message"
                     name="message"
                     value={formData.message}
                     onChange={handleInputChange}
-                    placeholder="Tell me about your project..."
-                    rows={6}
+                    placeholder="Tell me about what you're building..."
+                    rows={5}
                     required
-                    className="bg-muted border-muted-foreground/20 focus:border-primary resize-none"
+                    className="surface-dark border-white/15 text-[#f5f4f0] focus:border-primary resize-none"
                   />
                 </div>
 
-                <Button
+                <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-gradient-primary hover:shadow-glow-cyan"
+                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full theme-btn-primary font-semibold text-sm transition-colors disabled:opacity-60"
                 >
                   {loading ? (
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                   ) : (
-                    <Send className="w-4 h-4 mr-2" />
+                    <Send className="w-4 h-4" aria-hidden="true" />
                   )}
                   {loading ? "Sending..." : "Send Message"}
-                </Button>
+                </button>
               </form>
-
-              <div className="mt-6 p-4 bg-muted/50 rounded-lg">
-                <p className="text-sm text-muted-foreground text-center">
-                  I typically respond within 24 hours. Looking forward to hearing from you!
-                </p>
-              </div>
             </div>
           </div>
         </div>

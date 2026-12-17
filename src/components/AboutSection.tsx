@@ -1,103 +1,106 @@
-import { Code, Globe, Users, Zap, GraduationCap } from "lucide-react";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ABOUT_DATA } from "@/data/portfolioData";
 
-const highlights = [
-  {
-    icon: Code,
-    title: "Angular 19+ Architecture",
-    description: "Signals, Standalone Components & Zoneless reactivity",
-  },
-  {
-    icon: Globe,
-    title: "Full-Stack Delivery",
-    description: "Node.js, Express.js, MongoDB & Firebase",
-  },
-  {
-    icon: Users,
-    title: "Global Agile Teams",
-    description: "US, UAE & Pakistan engineering collaboration",
-  },
-  {
-    icon: Zap,
-    title: "Performance & UX",
-    description: "OnPush, @defer views & responsive interfaces",
-  },
-];
+gsap.registerPlugin(ScrollTrigger);
 
 const AboutSection = () => {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.from(".about-reveal", {
+          y: 30,
+          opacity: 0,
+          duration: 0.75,
+          stagger: 0.1,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 75%",
+            once: true,
+          },
+        });
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="about" className="py-20 relative">
+    <section
+      ref={sectionRef}
+      id="about"
+      className="surface-light py-24 md:py-32 border-t border-black/10"
+    >
       <div className="container mx-auto px-6">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">
-              <span className="gradient-text">{ABOUT_DATA.heading}</span>
-            </h2>
-            <p className="text-lg text-muted-foreground">
-              {ABOUT_DATA.subtitle}
-            </p>
+        <div className="max-w-6xl mx-auto">
+          <div className="about-reveal flex items-center justify-between pb-6 mb-12 border-b border-black/15">
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--ink-light-muted)]">
+              01 / {ABOUT_DATA.eyebrow}
+            </span>
+            <span className="font-mono text-xs uppercase tracking-[0.2em] theme-accent-light">
+              {ABOUT_DATA.roleLine}
+            </span>
           </div>
 
-          <div className="glass-card p-8 mb-8">
-            <div className="grid md:grid-cols-2 gap-8 items-center">
-              <div className="space-y-6">
-                <div>
-                  <h3 className="text-2xl font-semibold mb-3 text-primary">
-                    {ABOUT_DATA.journeyHeading}
-                  </h3>
-                  <p className="text-muted-foreground leading-relaxed">
-                    {ABOUT_DATA.expandedBio}
-                  </p>
-                </div>
+          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            {/* Editorial Display Statement */}
+            <div className="lg:col-span-7 space-y-6">
+              <h2 className="about-reveal font-display font-bold text-3xl sm:text-4xl md:text-5xl leading-[1.08] tracking-tight text-[var(--ink-light)]">
+                {ABOUT_DATA.headline}
+              </h2>
 
-                <div className="p-4 rounded-lg bg-muted/50 border border-primary/15 flex items-start gap-3">
-                  <GraduationCap className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                  <div className="text-sm">
-                    <div className="font-semibold text-foreground">
-                      {ABOUT_DATA.education.degree}
-                    </div>
-                    <div className="text-muted-foreground">
-                      {ABOUT_DATA.education.institution}
-                    </div>
-                    <div className="text-xs font-mono text-primary mt-1">
-                      {ABOUT_DATA.education.period} • CGPA {ABOUT_DATA.education.cgpa}
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <p className="about-reveal text-lg sm:text-xl text-[var(--ink-light)]/85 leading-relaxed">
+                {ABOUT_DATA.summary}
+              </p>
 
-              <div className="space-y-3">
-                {highlights.map((item, index) => (
-                  <div
-                    key={index}
-                    className="flex items-start gap-3 p-3.5 rounded-lg bg-muted/50 hover:bg-muted/70 transition-smooth"
-                  >
-                    <div className="flex-shrink-0 w-9 h-9 bg-gradient-primary rounded-lg flex items-center justify-center">
-                      <item.icon className="w-4 h-4 text-primary-foreground" />
+              <p className="about-reveal text-base text-[var(--ink-light-muted)] leading-relaxed max-w-2xl">
+                {ABOUT_DATA.focusNote}
+              </p>
+            </div>
+
+            {/* Structured Architecture & Facts */}
+            <div className="lg:col-span-5 space-y-8">
+              <div className="about-reveal grid grid-cols-2 gap-px bg-black/15 border border-black/15 rounded-xl overflow-hidden">
+                {ABOUT_DATA.facts.map((fact) => (
+                  <div key={fact.label} className="surface-light p-6">
+                    <div className="font-mono text-xs uppercase tracking-wider text-[var(--ink-light-muted)] mb-2">
+                      {fact.label}
                     </div>
-                    <div>
-                      <h4 className="font-semibold text-sm text-foreground">
-                        {item.title}
-                      </h4>
-                      <p className="text-xs text-muted-foreground">
-                        {item.description}
-                      </p>
+                    <div className="font-display font-bold text-2xl sm:text-3xl text-[var(--ink-light)]">
+                      {fact.value}
                     </div>
                   </div>
                 ))}
               </div>
-            </div>
-          </div>
 
-          <div className="grid md:grid-cols-3 gap-6">
-            {ABOUT_DATA.stats.map((stat) => (
-              <div key={stat.label} className="text-center glass-card p-6">
-                <div className="text-3xl font-bold gradient-text mb-1">
-                  {stat.value}
+              {/* Clean Technical Flow Visual */}
+              <div className="about-reveal rounded-xl border border-black/15 surface-light-card p-6 space-y-4">
+                <div className="flex items-center justify-between text-xs font-mono uppercase tracking-wider text-[var(--ink-light-muted)]">
+                  <span>System Architecture Focus</span>
+                  <span className="theme-accent-light">End-to-End</span>
                 </div>
-                <div className="text-sm text-muted-foreground">{stat.label}</div>
+                <div className="space-y-3 font-mono text-xs">
+                  <div className="flex items-center justify-between py-2 border-b border-black/10">
+                    <span className="text-[var(--ink-light)] font-medium">Client Layer</span>
+                    <span className="text-[var(--ink-light-muted)]">Angular • React • TypeScript</span>
+                  </div>
+                  <div className="flex items-center justify-between py-2 border-b border-black/10">
+                    <span className="text-[var(--ink-light)] font-medium">API &amp; Auth</span>
+                    <span className="text-[var(--ink-light-muted)]">Node.js • Express • REST • JWT</span>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <span className="text-[var(--ink-light)] font-medium">Persistence &amp; Cloud</span>
+                    <span className="text-[var(--ink-light-muted)]">MongoDB Atlas • Firebase • Vercel</span>
+                  </div>
+                </div>
               </div>
-            ))}
+            </div>
           </div>
         </div>
       </div>
